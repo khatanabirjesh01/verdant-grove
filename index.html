@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VERDANT GROVE: DEEP CANOPY</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script defer src="js/config.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/state.js"></script>
+  <script defer src="js/effects.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/physics.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/main.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Botanical Glass HUD -->
+    <header class="hud">
+      <div class="hud-stats">
+        <div class="stat-group">
+          <span class="stat-label">Score</span>
+          <span id="hud-score" class="stat-value">00000</span>
+        </div>
+        <div class="stat-group">
+          <span class="stat-label">Best</span>
+          <span id="hud-best" class="stat-value">00000</span>
+        </div>
+        <div class="stat-group">
+          <span class="stat-label">Canopy Stage</span>
+          <span id="hud-level" class="stat-value">01 • Sunlit Clearing</span>
+        </div>
+        <div class="stat-group">
+          <span class="stat-label">Lives</span>
+          <div id="hud-lives" class="lives-display" aria-label="Lives remaining"></div>
+        </div>
+        <div class="pill-row">
+          <span id="hud-speed" class="hud-pill">⚡ 1.00x</span>
+          <span id="hud-combo" class="hud-pill combo" style="display:none;">✦ 0x</span>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <button id="btn-focus" class="focus-btn" type="button" title="Activate Dew Focus Slow-Mo (Space / Shift / Right-Click)">
+          <div id="focus-fill" class="focus-fill"></div>
+          <span id="focus-label">💧 FOCUS 0%</span>
+        </button>
+        <button id="btn-guide" class="btn" type="button">GUIDE</button>
+        <button id="btn-sound" class="btn" type="button">SFX: ON</button>
+        <button id="btn-pause" class="btn" type="button">PAUSE</button>
+      </div>
+    </header>
+
+    <!-- Main Playfield Stage -->
+    <main id="stage-wrapper" class="stage-wrapper show-cursor">
+      <canvas id="game-canvas" aria-label="Verdant Grove: Deep Canopy"></canvas>
+
+      <!-- Start & Level Select Overlay -->
+      <div id="overlay-start" class="overlay visible" role="dialog" aria-modal="true">
+        <div class="overlay-box">
+          <h1 class="overlay-title">VERDANT GROVE: DEEP CANOPY</h1>
+          <p class="overlay-subtitle">
+            Master 10 handcrafted forest sanctums &amp; Endless Ascension. Build Rally Momentum, curve shots with Wind English, and trigger Dew Focus for clutch high-speed saves.
+          </p>
+
+          <!-- Difficulty Tier Selector -->
+          <div class="diff-row" role="group" aria-label="Difficulty Tier">
+            <button class="diff-btn selected" data-diff="grove" type="button">GROVE<small>1.0x Speed • Balanced</small></button>
+            <button class="diff-btn" data-diff="wild" type="button">WILD<small>1.22x Speed • 1.35x Score</small></button>
+            <button class="diff-btn" data-diff="apex" type="button">APEX<small>1.42x Speed • 1.75x Score</small></button>
+          </div>
+
+          <!-- 10-Stage Level Select Grid -->
+          <div id="level-grid" class="level-grid" aria-label="Select Starting Stage"></div>
+
+          <div class="btn-row">
+            <button id="btn-start" class="btn btn-primary" type="button">ENTER CANOPY</button>
+            <button id="btn-open-guide-start" class="btn" style="min-width:110px;" type="button">FIELD GUIDE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Field Guide Overlay -->
+      <div id="overlay-guide" class="overlay" role="dialog" aria-modal="true">
+        <div class="overlay-box">
+          <h2 class="overlay-title">DEEP CANOPY CODEX</h2>
+          <div class="codex-grid">
+            <div class="codex-item">
+              <span class="codex-dot" style="background:#78350f; color:#b45309;"></span>
+              <div class="codex-text">
+                <strong>Ironbark &amp; Granite Monoliths</strong>
+                <span>Ironbark takes 3–4 hits. Granite is indestructible except by Solar Bloom or Spore Pods.</span>
+              </div>
+            </div>
+            <div class="codex-item">
+              <span class="codex-dot" style="background:#a3e635; color:#a3e635;"></span>
+              <div class="codex-text">
+                <strong>Thorn Bumpers &amp; Driftwood</strong>
+                <span>Pinball seed-pods kick orbs fast for bonus points. Driftwood patrols lanes.</span>
+              </div>
+            </div>
+            <div class="codex-item">
+              <span class="codex-dot" style="background:#2dd4bf; color:#2dd4bf;"></span>
+              <div class="codex-text">
+                <strong>Dewdrop Portals &amp; Gale Winds</strong>
+                <span>Portals warp orbs with a speed boost. Wind zones curve orb trajectories.</span>
+              </div>
+            </div>
+            <div class="codex-item">
+              <span class="codex-dot" style="background:#10b981; color:#10b981;"></span>
+              <div class="codex-text">
+                <strong>Spore Pods &amp; Root Cores</strong>
+                <span>Spore Pods detonate 3×3 blasts. Root Cores sprout new moss if left alive.</span>
+              </div>
+            </div>
+            <div class="codex-item">
+              <span class="codex-dot" style="background:#f6d860; color:#f6d860;"></span>
+              <div class="codex-text">
+                <strong>Living Organisms</strong>
+                <span>Firefly Hives (homing), Blossom Cocoons (Essence pollen), Dragonfly Reeds (row slice).</span>
+              </div>
+            </div>
+            <div class="codex-item">
+              <span class="codex-dot" style="background:#f43f5e; color:#f43f5e;"></span>
+              <div class="codex-text">
+                <strong>Thorn-Burs &amp; Dew Focus</strong>
+                <span>Dodge crimson Thorn-Burs! Press Space/Shift/Right-Click at 100% Essence for 3.5s Slow-Mo.</span>
+              </div>
+            </div>
+          </div>
+          <button id="btn-close-guide" class="btn btn-primary" type="button">RETURN TO GROVE</button>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="overlay-pause" class="overlay" role="dialog" aria-modal="true">
+        <div class="overlay-box" style="max-width: 380px;">
+          <h2 class="overlay-title">CANOPY PAUSED</h2>
+          <p class="overlay-subtitle">Press Space, P, or Resume to continue your ascent.</p>
+          <button id="btn-resume" class="btn btn-primary" type="button">RESUME</button>
+          <div class="btn-row">
+            <button id="btn-guide-pause" class="btn" style="flex:1;" type="button">FIELD GUIDE</button>
+            <button id="btn-menu-pause" class="btn" style="flex:1;" type="button">STAGE SELECT</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="overlay-gameover" class="overlay" role="dialog" aria-modal="true">
+        <div class="overlay-box" style="max-width: 400px;">
+          <h2 id="gameover-title" class="overlay-title">THE CANOPY RESTS</h2>
+          <p id="gameover-subtitle" class="overlay-subtitle">The sunlit orb faded into the twilight moss.</p>
+          <div class="overlay-scores">
+            <div>
+              <div class="overlay-stat-label">FINAL SCORE</div>
+              <div id="final-score" class="overlay-stat-val">00000</div>
+            </div>
+            <div>
+              <div class="overlay-stat-label">BEST SCORE</div>
+              <div id="final-best" class="overlay-stat-val" style="color: var(--sun-gold);">00000</div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="btn-play-again" class="btn btn-primary" type="button">PLAY AGAIN</button>
+            <button id="btn-menu-over" class="btn" style="min-width:110px;" type="button">STAGES</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Controls Legend -->
+    <footer class="footer-hint">
+      MOVE: MOUSE / TOUCH / ← → A D &nbsp;•&nbsp; LAUNCH: CLICK / SPACE &nbsp;•&nbsp; DEW FOCUS (SLOW-MO): SPACE / SHIFT / RIGHT-CLICK &nbsp;•&nbsp; PAUSE: P
+    </footer>
+  </div>
+</body>
+</html>
